@@ -22,7 +22,9 @@
             padding: 25px; border-radius: 35px; text-align: center; 
             box-shadow: 0 10px 30px rgba(255, 77, 109, 0.12); border: 1px solid white; 
             display: none; position: relative; overflow-y: auto; box-sizing: border-box;
+            scrollbar-width: none;
         }
+        .card::-webkit-scrollbar { display: none; }
 
         .active { display: flex !important; flex-direction: column; justify-content: flex-start; align-items: center; }
         .card > :first-child { margin-top: auto; }
@@ -89,7 +91,7 @@
     <!-- تسجيل الدخول -->
     <div id="loginStep" class="card active animate__animated animate__fadeIn">
         <h2 style="margin-bottom: 20px;">هدية درتي ✨</h2>
-        <input type="password" id="passInput" placeholder="أدخلي السر">
+        <input type="password" id="passInput" placeholder="أدخلي السر" onkeypress="if(event.key === 'Enter') checkPass()">
         <button class="btn" onclick="checkPass()">دخول</button>
     </div>
 
@@ -118,13 +120,12 @@
         <button class="btn" style="background:var(--soft); color:var(--pink);" onclick="goTo('messageStep')">💌 كلمتي</button>
         <button class="btn" style="background:var(--soft); color:var(--pink);" onclick="goTo('message2Step')">💌 كلمتي 2</button>
         
-        <!-- الأقسام الديناميكية التي يضيفها بوت التليجرام تلقائياً -->
         <div id="dynamicButtons" style="width: 100%;"></div>
 
-        <button class="btn" style="background:#4a4e69; margin-top:10px;" onclick="location.reload()">خروج</button>
+        <button class="btn" style="background:#4a4e69; margin-top:10px;" onclick="manualLogout()">خروج</button>
     </div>
 
-    <!-- الأقسام الثابتة الأصلية -->
+    <!-- الأقسام الثابتة -->
     <div id="idkStep" class="card animate__animated">
         <div class="timer-grid daysDisp"></div>
         <h2>مدري 🤷‍♂️</h2>
@@ -148,18 +149,18 @@
         <div class="timer-grid daysDisp"></div>
         <h2>هل تعرفين؟ 🤔</h2>
         <div class="content-box" id="infoBox"></div>
-        <button class="btn" onclick="loadRandomInfo()">معلومة أخرى 🔄</button>
+        <button class="btn" onclick="loadNextInfo()">معلومة أخرى 🔄</button>
         <button class="btn" style="background:#666;" onclick="goTo('menuStep')">رجوع</button>
     </div>
 
-    <div id="musicStep" class="card animate__animated"><div class="timer-grid daysDisp"></div><h2>لحننا 🎵</h2><video controls playsinline preload="metadata"><source src="https://files.catbox.moe/ivrz4g.mp4" type="video/mp4"></video><button class="btn" onclick="stopVideo()">رجوع</button></div>
-    <div id="forYouStep" class="card animate__animated"><div class="timer-grid daysDisp"></div><h2>لكِ أنتِ 💖</h2><video controls playsinline preload="metadata"><source src="https://files.catbox.moe/dyxsft.mp4" type="video/mp4"></video><button class="btn" onclick="stopVideo()">رجوع</button></div>
+    <div id="musicStep" class="card animate__animated"><div class="timer-grid daysDisp"></div><h2>لحننا 🎵</h2><video controls playsinline preload="metadata"><source src="https://files.catbox.moe/ivrz4g.mp4" type="video/mp4"></video><button class="btn" onclick="stopVideoAndBack()">رجوع</button></div>
+    <div id="forYouStep" class="card animate__animated"><div class="timer-grid daysDisp"></div><h2>لكِ أنتِ 💖</h2><video controls playsinline preload="metadata"><source src="https://files.catbox.moe/dyxsft.mp4" type="video/mp4"></video><button class="btn" onclick="stopVideoAndBack()">رجوع</button></div>
     
     <div id="rememberMeStep" class="card animate__animated">
         <div class="timer-grid daysDisp"></div>
         <h2>وخليك فاكرني 💭❤️</h2>
         <video controls playsinline preload="metadata"><source src="https://files.catbox.moe/oknyui.mp4" type="video/mp4"></video>
-        <button class="btn" onclick="stopVideo()">رجوع</button>
+        <button class="btn" onclick="stopVideoAndBack()">رجوع</button>
     </div>
 
     <div id="newYearStep" class="card animate__animated">
@@ -169,7 +170,7 @@
         <div class="content-box" style="font-family:'Alexandria'; font-size:13px; text-align: right; line-height: 1.7;">
             كل عام وانتي بخير درتي كل عام وانا معك ولك كل عام وانتي ملكي لحالي احبك واموت عليك ادري السنه الجايه صعبه بس بضل معك حتى لو كلامنا شوي حتى لو من بعيد اسف لاني ارفع ضغطك احيانا بس كل ذا عشاني بحبك انتبهي على نفسك اذا اختفيت(مستحيل اختفي) احبككككك
         </div>
-        <button class="btn" onclick="stopVideo()">رجوع</button>
+        <button class="btn" onclick="stopVideoAndBack()">رجوع</button>
     </div>
 
     <div id="myMistakeStep" class="card animate__animated">
@@ -184,9 +185,8 @@
 
     <div id="messageStep" class="card animate__animated"><div class="timer-grid daysDisp"></div><h2>رسالتي 🤍</h2><div class="content-box" style="font-family:'Alexandria'; font-size:14px;">اعرف راح نتعب كثير في الايام القادمه بس ما ابي شي حلو معا غيرك ابي التعاسه معك ولا سعاده معا غيرك خلك معي احبككككك</div><button class="btn" onclick="goTo('menuStep')">رجوع</button></div>
     <div id="message2Step" class="card animate__animated"><div class="timer-grid daysDisp"></div><h2>كلمتي 2 💌</h2><div class="content-box" style="font-family:'Alexandria'; font-size:13px; text-align: right;">ادري ياحج انت بتمر ب نفسيه تعبانه ف حاولت اسوي شي بسيط على امل يسعدك احبك رغم المشاكل الي تصير بينا اسف لاني ابيك لحالي واحيانا اشكك في مكانتي بس كله حب لك حتى لو شككت اعرف انك بقلبي كبيررررر واحبك وانا معك ومش تاركك</div><button class="btn" onclick="goTo('menuStep')">رجوع</button></div>
-    <div id="poemStep" class="card animate__animated"><div class="timer-grid daysDisp"></div><h2>غزل 📜</h2><div class="content-box" id="randomPoem"></div><button class="btn" onclick="loadPoem()">بيت آخر 🔄</button><button class="btn" onclick="goTo('menuStep')">رجوع</button></div>
+    <div id="poemStep" class="card animate__animated"><div class="timer-grid daysDisp"></div><h2>غزل 📜</h2><div class="content-box" id="randomPoem"></div><button class="btn" onclick="loadNextPoem()">بيت آخر 🔄</button><button class="btn" onclick="goTo('menuStep')">رجوع</button></div>
 
-    <!-- حاوية ديناميكية لعرض الأقسام التي يضيفها البوت -->
     <div id="dynamicSectionsContainer"></div>
 
     <script>
@@ -194,16 +194,87 @@
         const chatId = "7795712742";
         let noClicks = 0;
         let timerInterval;
+        let infoIndex = 0;
+        let poemIndex = 0;
 
-        // جلب الأقسام الديناميكية المضافة من البوت تلقائياً عند فتح الموقع
+        // متغيرات تتبع الجلسة
+        let sessionStartTime = null;
+        let sessionStartFormatted = "";
+        let statsSent = false;
+
         window.onload = function() {
             let banTime = null;
             try { banTime = localStorage.getItem('banEndTime'); } catch (e) {}
             if (banTime && new Date().getTime() < Number(banTime)) {
                 startBanCounter(Math.ceil((Number(banTime) - new Date().getTime()) / 1000));
             }
+            startMainTimer();
             loadDynamicContent();
         };
+
+        // تنسيق الوقت الحالي (الساعة:الدقيقة:الثانية ص/م)
+        function formatTime(date) {
+            return date.toLocaleTimeString('ar-SA', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            });
+        }
+
+        // تنسيق مدة البقاء إلى نص مقروء
+        function formatDuration(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            let parts = [];
+            if (hours > 0) parts.push(`${hours} ساعة`);
+            if (minutes > 0) parts.push(`${minutes} دقيقة`);
+            parts.push(`${seconds} ثانية`);
+            return parts.join(' و ');
+        }
+
+        // إرسال إحصائيات الجلسة بشكل موثوق عند الخروج أو إغلاق التبويب
+        function sendSessionStats(reason = "إغلاق الصفحة") {
+            if (!sessionStartTime || statsSent) return;
+            statsSent = true;
+
+            const exitDate = new Date();
+            const exitFormatted = formatTime(exitDate);
+            const durationText = formatDuration(exitDate - sessionStartTime);
+
+            const report = `📊 إحصائيات جلسة درتي:\n` +
+                           `🟢 وقت الدخول: ${sessionStartFormatted}\n` +
+                           `🔴 وقت الخروج: ${exitFormatted}\n` +
+                           `⏳ مدة البقاء: ${durationText}\n` +
+                           `📌 سبب الخروج: ${reason}`;
+
+            const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
+            const params = new URLSearchParams({ chat_id: chatId, text: report });
+
+            // استخدام sendBeacon أو keepalive لضمان وصول الرسالة حتى لو أُغلق المتصفح فوراً
+            if (navigator.sendBeacon) {
+                navigator.sendBeacon(url, params);
+            } else {
+                fetch(url, { method: 'POST', body: params, keepalive: true });
+            }
+        }
+
+        // مراقبة إغلاق التبويب أو الخروج من التطبيق في الجوال
+        window.addEventListener('pagehide', () => sendSessionStats("إغلاق المتصفح / الصفحة"));
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                sendSessionStats("الخروج من التطبيق / الخلفية");
+            }
+        });
+
+        // زر الخروج اليدوي داخل الموقع
+        function manualLogout() {
+            sendSessionStats("ضغطت زر خروج");
+            setTimeout(() => { location.reload(); }, 300);
+        }
 
         async function loadDynamicContent() {
             try {
@@ -218,7 +289,6 @@
                 secContainer.innerHTML = '';
 
                 sections.forEach(s => {
-                    // 1. إنشاء الزر في القائمة الرئيسية
                     const btn = document.createElement('button');
                     btn.className = 'btn';
                     btn.style.background = 'var(--soft)';
@@ -227,24 +297,16 @@
                     btn.onclick = () => goTo('sec_' + s.id);
                     btnContainer.appendChild(btn);
 
-                    // 2. إنشاء صفحة/كارت القسم الجديد
                     const card = document.createElement('div');
                     card.id = 'sec_' + s.id;
                     card.className = 'card animate__animated';
                     
                     let htmlContent = `<div class="timer-grid daysDisp"></div><h2>${s.title}</h2>`;
+                    if (s.image) htmlContent += `<img src="${s.image}" class="custom-img" alt="صورة">`;
+                    if (s.video) htmlContent += `<video controls playsinline preload="metadata"><source src="${s.video}" type="video/mp4"></video>`;
+                    if (s.text) htmlContent += `<div class="content-box" style="font-family:'Alexandria'; font-size:13px; text-align: right; line-height: 1.7;">${s.text}</div>`;
                     
-                    if (s.image) {
-                        htmlContent += `<img src="${s.image}" class="custom-img" alt="صورة">`;
-                    }
-                    if (s.video) {
-                        htmlContent += `<video controls playsinline preload="metadata"><source src="${s.video}" type="video/mp4"></video>`;
-                    }
-                    if (s.text) {
-                        htmlContent += `<div class="content-box" style="font-family:'Alexandria'; font-size:13px; text-align: right; line-height: 1.7;">${s.text}</div>`;
-                    }
-                    
-                    htmlContent += `<button class="btn" onclick="stopVideo(); goTo('menuStep')">رجوع</button>`;
+                    htmlContent += `<button class="btn" onclick="stopVideoAndBack()">رجوع</button>`;
                     card.innerHTML = htmlContent;
                     secContainer.appendChild(card);
                 });
@@ -260,8 +322,7 @@
             try {
                 const res = await fetch(url, { method: 'POST', body: params });
                 const data = await res.json();
-                if (data.ok) return { ok: true };
-                return { ok: false, reason: data.description };
+                return data.ok ? { ok: true } : { ok: false, reason: data.description };
             } catch (e1) {
                 return { ok: true };
             }
@@ -294,13 +355,18 @@
 
         function checkPass() {
             if (document.getElementById('passInput').value.trim().toLowerCase() === "dora") {
+                sessionStartTime = new Date();
+                sessionStartFormatted = formatTime(sessionStartTime);
+                statsSent = false;
+                
                 notifyLogin();
-                startMainTimer();
                 goTo('askStep');
             } else { alert("الرمز خطأ يا درتي 🤍"); }
         }
 
-        function notifyLogin() { sendTelegram("✅ تم دخول درتي للموقع الآن!"); }
+        function notifyLogin() { 
+            sendTelegram(`✅ دخلت درتي للموقع الآن!\n🕒 الوقت: ${sessionStartFormatted}`); 
+        }
 
         function sendIdk() {
             const text = document.getElementById('idkMsg').value.trim();
@@ -353,17 +419,28 @@
                 next.classList.add('active', 'animate__fadeIn');
                 next.scrollTop = 0;
             }
-            if (id === 'poemStep') loadPoem();
-            if (id === 'infoStep') loadRandomInfo();
+            if (id === 'poemStep') loadNextPoem();
+            if (id === 'infoStep') loadNextInfo();
             if (id === 'newYearStep') {
                 const vid = document.getElementById('specialVideo');
                 if (vid) vid.load();
             }
         }
 
-        function loadRandomInfo() { document.getElementById('infoBox').innerHTML = infoList[Math.floor(Math.random() * infoList.length)]; }
-        function stopVideo() { document.querySelectorAll('video').forEach(v => v.pause()); }
-        function loadPoem() { document.getElementById('randomPoem').innerHTML = poems[Math.floor(Math.random() * poems.length)]; }
+        function loadNextInfo() { 
+            document.getElementById('infoBox').innerHTML = infoList[infoIndex]; 
+            infoIndex = (infoIndex + 1) % infoList.length;
+        }
+
+        function stopVideoAndBack() { 
+            document.querySelectorAll('video').forEach(v => v.pause()); 
+            goTo('menuStep');
+        }
+
+        function loadNextPoem() { 
+            document.getElementById('randomPoem').innerHTML = poems[poemIndex]; 
+            poemIndex = (poemIndex + 1) % poems.length;
+        }
 
         function updateTimer() {
             const startDate = new Date(2023, 11, 16, 20, 0, 30);
